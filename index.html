@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gadget Kade.lk | Next-Gen Electronics & Gadgets</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo" id="site-logo">
+                <i class="fa-solid fa-microchip"></i>
+                <span>Gadget Kade<span class="highlight">.lk</span></span>
+            </a>
+
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Shop</a></li>
+                <li><a href="#gallery">Gallery</a></li>
+                <li><a href="#about">About Us</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="admin.html" class="admin-badge"><i class="fa-solid fa-lock"></i> Admin</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="cart-btn" onclick="toggleCart()">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </button>
+                <div class="hamburger" onclick="toggleMenu()">
+                    <i class="fa-solid fa-bars"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container hero-content">
+            <div class="hero-text" data-animate>
+                <span class="badge">🔥 Sri Lanka's #1 Tech Store</span>
+                <h1 id="hero-title">Upgrade Your Digital Lifestyle with <span class="gradient-text">Gadget Kade.lk</span></h1>
+                <p id="hero-tagline">Smart Gadgets, Premium Audio, Computer Accessories & Innovative Electronics delivered straight to your doorstep.</p>
+                <div class="hero-btns">
+                    <a href="#products" class="btn btn-primary">Explore Gadgets <i class="fa-solid fa-arrow-right"></i></a>
+                    <a href="#contact" class="btn btn-outline">Contact Us</a>
+                </div>
+            </div>
+            <div class="hero-visual" data-animate>
+                <div class="floating-card">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80" alt="Featured Gadget">
+                    <div class="card-glow"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products / Shop Section -->
+    <section id="products" class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Latest <span class="gradient-text">Electronics & Gadgets</span></h2>
+                <p>Select your favorite tech gear and order instantly via WhatsApp</p>
+            </div>
+
+            <!-- Search & Category Filter -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search gadgets, watches, headphones..." onkeyup="filterProducts()">
+                </div>
+                <div class="category-pills" id="category-filters">
+                    <button class="pill active" onclick="filterCategory('All', this)">All</button>
+                    <button class="pill" onclick="filterCategory('Audio', this)">Audio</button>
+                    <button class="pill" onclick="filterCategory('Smart Watches', this)">Smart Watches</button>
+                    <button class="pill" onclick="filterCategory('Accessories', this)">Accessories</button>
+                    <button class="pill" onclick="filterCategory('Gaming', this)">Gaming</button>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="products-grid" id="products-grid">
+                <!-- Products will load dynamically here -->
+                <div class="loader">Loading Gadgets...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="section bg-darker">
+        <div class="container">
+            <div class="section-header">
+                <h2>Tech <span class="gradient-text">Showcase & Gallery</span></h2>
+                <p>A closer look at our trending gadgets and customer favorites</p>
+            </div>
+            <div class="gallery-grid" id="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=500&q=80" alt="Smart Watch">
+                    <div class="gallery-overlay"><span>Smart Wearables</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=500&q=80" alt="Mechanical Keyboard">
+                    <div class="gallery-overlay"><span>Gaming Peripherals</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=80" alt="Wireless Earbuds">
+                    <div class="gallery-overlay"><span>True Wireless Audio</span></div>
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=500&q=80" alt="Gaming Mouse">
+                    <div class="gallery-overlay"><span>Pro Gaming Gear</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Us Section -->
+    <section id="about" class="section">
+        <div class="container about-grid">
+            <div class="about-img">
+                <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80" alt="About Gadget Kade">
+            </div>
+            <div class="about-text">
+                <h2>Why Choose <span class="gradient-text">Gadget Kade.lk?</span></h2>
+                <p id="about-description">We bring the latest, most reliable electronics and smart gadgets right to your fingertips in Sri Lanka. Every item is quality-checked with warranty support and fast island-wide delivery.</p>
+                <div class="features-list">
+                    <div class="feature-box">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <div>
+                            <h4>Island-wide Delivery</h4>
+                            <p>Fast & secure courier service across Sri Lanka.</p>
+                        </div>
+                    </div>
+                    <div class="feature-box">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <div>
+                            <h4>Trusted Warranty</h4>
+                            <p>100% genuine products with replacement warranty.</p>
+                        </div>
+                    </div>
+                    <div class="feature-box">
+                        <i class="fa-brands fa-whatsapp"></i>
+                        <div>
+                            <h4>Easy WhatsApp Ordering</h4>
+                            <p>No complex checkouts—order directly via WhatsApp.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section bg-darker">
+        <div class="container">
+            <div class="section-header">
+                <h2>Get In <span class="gradient-text">Touch</span></h2>
+                <p>Have a question about a gadget? Send us a message directly!</p>
+            </div>
+            <div class="contact-wrapper">
+                <div class="contact-info">
+                    <h3>Contact Information</h3>
+                    <p><i class="fa-solid fa-location-dot"></i> <span id="contact-address">Colombo, Sri Lanka</span></p>
+                    <p><i class="fa-solid fa-phone"></i> <span id="contact-phone">+94 77 2567447</span></p>
+                    <p><i class="fa-solid fa-envelope"></i> <span id="contact-email">info@gadgetkade.lk</span></p>
+                    
+                    <div class="social-links">
+                        <a href="#" id="link-facebook" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" id="link-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                        <a href="#" id="link-instagram" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" id="link-tiktok" target="_blank"><i class="fa-brands fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <form class="contact-form" onsubmit="sendContactWhatsApp(event)">
+                    <input type="text" id="c-name" placeholder="Your Name" required>
+                    <input type="tel" id="c-phone" placeholder="Your Phone Number" required>
+                    <textarea id="c-message" rows="4" placeholder="How can we help you?" required></textarea>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa-brands fa-whatsapp"></i> Send Message via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <p>&copy; 2026 <strong id="footer-brand">Gadget Kade.lk</strong>. All Rights Reserved.</p>
+            <p>Designed for Tech Lovers in Sri Lanka 🇱🇰</p>
+        </div>
+    </footer>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="#" id="floating-wa" class="floating-whatsapp" target="_blank" title="Chat on WhatsApp">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <!-- Sliding Cart Drawer -->
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-bag-shopping"></i> Your Cart</h3>
+            <button class="close-cart" onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Cart items appear here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total Amount:</span>
+                <span id="cart-total">Rs. 0</span>
+            </div>
+            <div class="customer-checkout-details">
+                <input type="text" id="order-name" placeholder="Your Full Name *" required>
+                <input type="text" id="order-address" placeholder="Delivery Address *" required>
+                <input type="text" id="order-note" placeholder="Note (Optional)">
+            </div>
+            <button class="btn btn-whatsapp w-100" onclick="placeOrderWhatsApp()">
+                <i class="fa-brands fa-whatsapp"></i> Place Order via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
