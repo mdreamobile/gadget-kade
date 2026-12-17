@@ -283,13 +283,11 @@ window.saveSettings = async function(e) {
         facebook: document.getElementById("set-fb").value.trim(),
         instagram: document.getElementById("set-ig").value.trim(),
         tiktok: document.getElementById("set-tiktok").value.trim(),
-        adminPassword: document.getElementById("set-admin-pass").value.trim()
     };
 
     try {
         await setDoc(doc(db, "settings", "storeConfig"), settingsData);
-        adminPassword = settingsData.adminPassword;
-        alert("Store & WhatsApp settings saved!");
+                alert("Store & WhatsApp settings saved!");
     } catch (err) {
         alert("Error saving settings: " + err.message);
     }
