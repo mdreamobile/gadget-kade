@@ -10,6 +10,28 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
+<div class="modal-overlay" id="product-modal" onclick="closeProductModal(event)">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProductModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-grid">
+                <div class="modal-img">
+                    <img id="m-img" src="" alt="Product Image">
+                </div>
+                <div class="modal-info">
+                    <span class="cat-tag" id="m-cat" style="position:static; display:inline-block; margin-bottom:10px;"></span>
+                    <h2 id="m-title"></h2>
+                    <div class="price-row" style="margin: 12px 0;">
+                        <span class="price" id="m-price" style="font-size:1.5rem;"></span>
+                        <span class="old-price" id="m-old-price"></span>
+                    </div>
+                    <p id="m-desc" class="modal-full-desc"></p>
+                    <button class="btn btn-primary w-100" id="m-add-btn">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 <body>
 
     <!-- Navbar -->

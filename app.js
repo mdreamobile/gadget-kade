@@ -149,10 +149,10 @@ function renderProducts(productsList) {
             <div class="product-img-wrap">
                 <span class="cat-tag">${item.category}</span>
                 ${item.oldPrice ? `<span class="discount-tag">SALE</span>` : ""}
-                <img src="${formatImageUrl(item.image)}" alt="${item.name}" loading="lazy">
+                <img src="${formatImageUrl(item.image)}" alt="${item.name}" loading="lazy" onclick="openProductModal('${item.id}')">
             </div>
             <div class="product-body">
-                <h3>${item.name}</h3>
+                <h3 onclick="openProductModal('${item.id}')">${item.name}</h3>
                 <p class="product-desc">${item.description}</p>
                 <div class="price-row">
                     <span class="price">Rs. ${Number(item.price).toLocaleString()}</span>
@@ -316,3 +316,31 @@ window.sendContactWhatsApp = function(e) {
 loadSettings();
 loadProducts();
 updateCartUI();
+
+// ==========================================
+// PRODUCT FULL DESCRIPTION MODAL FUNCTIONS
+// ==========================================
+window.openProductModal = function(productId) {
+    const item = allProducts.find(p => p.id === productId);
+    if (!item) return;
+
+    document.getElementById("m-img").src = formatImageUrl(item.image);
+    document.getElementById("m-cat").innerText = item.category;
+    document.getElementById("m-title").innerText = item.name;
+    document.getElementById("m-price").innerText = "Rs. " + Number(item.price).toLocaleString();
+    document.getElementById("m-old-price").innerText = item.oldPrice ? "Rs. " + Number(item.oldPrice).toLocaleString() : "";
+    document.getElementById("m-desc").innerText = item.description;
+
+    document.getElementById("m-add-btn").onclick = function() {
+        addToCart(item.id);
+        closeProductModal();
+    };
+
+    document.getElementById("product-modal").classList.add("open");
+};
+
+window.closeProductModal = function(e) {
+    if (!e || e.target.id === "product-modal") {
+        document.getElementById("product-modal").classList.remove("open");
+    }
+};

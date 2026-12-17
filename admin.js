@@ -61,7 +61,7 @@ window.adminLogin = function() {
         sessionStorage.setItem("gadgetKadeAdminAuth", "true");
         showDashboard();
     } else {
-        alert("Wrong password! Default password is: admin123");
+        alert("Wrong password! Please try again.");
     }
 };
 
@@ -79,7 +79,28 @@ function showDashboard() {
 if (sessionStorage.getItem("gadgetKadeAdminAuth") === "true") {
     showDashboard();
 }
+window.showResetPrompt = async function() {
+    const recoveryPin = prompt("Enter your Admin Recovery Email or Secret PIN (Default PIN: 2026):");
+    if (!recoveryPin) return;
 
+    const emailVal = document.getElementById("set-email").value.trim();
+    if (recoveryPin === "2026" || (emailVal && recoveryPin === emailVal)) {
+        const newPass = prompt("Enter your NEW Admin Password:");
+        if (newPass && newPass.length >= 4) {
+            try {
+                await setDoc(doc(db, "settings", "storeConfig"), { adminPassword: newPass }, { merge: true });
+                adminPassword = newPass;
+                alert("Password successfully reset! You can now log in with your new password.");
+            } catch (err) {
+                alert("Failed to reset password: " + err.message);
+            }
+        } else {
+            alert("Password must be at least 4 characters long.");
+        }
+    } else {
+        alert("Invalid Recovery Email or PIN.");
+    }
+};
 // Tabs
 window.switchTab = function(tabId, btn) {
     document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
