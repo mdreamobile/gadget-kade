@@ -11,14 +11,15 @@
 <body class="admin-body">
 
     <!-- Login Screen -->
-    <div id="admin-login-screen" class="login-wrapper">
+      <div id="admin-login-screen" class="login-wrapper">
         <div class="login-card">
             <h2><i class="fa-solid fa-shield-halved"></i> Admin Login</h2>
-            <p>Gadget Kade.lk Store Management</p>
-            <input type="password" id="admin-pass" placeholder="Enter Admin Password">
-            <button class="btn btn-primary w-100" onclick="adminLogin()">Login to Dashboard</button>
-            <button type="button" class="btn btn-outline w-100" style="margin-top: 10px;" onclick="showResetPrompt()">
-                Forgot / Reset Password?
+            <p>Gadget Kade.lk Secure Management</p>
+            <input type="email" id="admin-email" placeholder="Admin Email" required>
+            <input type="password" id="admin-pass" placeholder="Admin Password" required>
+            <button type="button" class="btn btn-primary w-100" onclick="adminLogin()">Login to Dashboard</button>
+            <button type="button" class="btn btn-outline w-100" style="margin-top: 10px;" onclick="sendPassResetEmail()">
+                Forgot Password? (Send Reset Email)
             </button>
             <a href="index.html" class="back-link">← Back to Website</a>
         </div>

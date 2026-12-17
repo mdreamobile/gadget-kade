@@ -1,8 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// ==========================================
-// 1. ඔබේ FIREBASE CONFIG එක මෙතනට දමන්න (app.js එකේ තිබෙන එකම)
+// 1. ඔබේ FIREBASE CONFIG 
 // ==========================================
 const firebaseConfig = {
     apiKey: "AIzaSyD7CuoqYPykquvWUkksThUZSh9AeoOtUPU",
@@ -16,58 +16,88 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 let products = [];
-let adminPassword = "admin123";
+
+// XSS ආරක්ෂාව සඳහා HTML Escape Function
+function escapeHtml(str = "") {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+// HTTPS Image URL Validation
+function isSafeImageUrl(url) {
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:";
+    } catch {
+        return false;
+    }
+}
 
 function formatImageUrl(url) {
-    if (!url) return "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=200&q=80";
-    if (url.includes("drive.google.com")) {
-        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    const fallback = "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=200&q=80";
+    if (!url) return fallback;
+    let finalUrl = url.trim();
+    if (finalUrl.includes("drive.google.com")) {
+        const match = finalUrl.match(/\/d\/([a-zA-Z0-9_-]+)/) || finalUrl.match(/id=([a-zA-Z0-9_-]+)/);
         if (match && match[1]) {
-            return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            finalUrl = `https://lh3.googleusercontent.com/d/${match[1]}`;
         }
     }
-    return url;
+    return isSafeImageUrl(finalUrl) ? finalUrl : fallback;
 }
 
-// Load Settings & Password
-async function initAdmin() {
-    try {
-        const docSnap = await getDoc(doc(db, "settings", "storeConfig"));
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            if (data.adminPassword) adminPassword = data.adminPassword;
-            document.getElementById("set-store-name").value = data.storeName || "Gadget Kade.lk";
-            document.getElementById("set-tagline").value = data.tagline || "";
-            document.getElementById("set-whatsapp").value = data.whatsapp || "94771234567";
-            document.getElementById("set-email").value = data.email || "";
-            document.getElementById("set-address").value = data.address || "";
-            document.getElementById("set-fb").value = data.facebook || "";
-            document.getElementById("set-ig").value = data.instagram || "";
-            document.getElementById("set-tiktok").value = data.tiktok || "";
-            document.getElementById("set-admin-pass").value = data.adminPassword || "admin123";
-        }
-    } catch (e) {
-        console.log("Settings load note:", e.message);
-    }
-    loadAdminProducts();
-}
-
-// Admin Login & Logout
-window.adminLogin = function() {
-    const inputPass = document.getElementById("admin-pass").value;
-    if (inputPass === adminPassword) {
-        sessionStorage.setItem("gadgetKadeAdminAuth", "true");
-        showDashboard();
+// Auth State Listener
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        document.getElementById("admin-login-screen").style.display = "none";
+        document.getElementById("admin-dashboard").style.display = "block";
+        initAdmin();
     } else {
-        alert("Wrong password! Please try again.");
+        document.getElementById("admin-login-screen").style.display = "flex";
+        document.getElementById("admin-dashboard").style.display = "none";
+    }
+});
+
+// Login with Firebase Email & Password
+window.adminLogin = async function() {
+    const email = document.getElementById("admin-email").value.trim();
+    const pass = document.getElementById("admin-pass").value;
+    if (!email || !pass) {
+        alert("Please enter both Email and Password.");
+        return;
+    }
+    try {
+        await signInWithEmailAndPassword(auth, email, pass);
+    } catch (err) {
+        alert("Login failed: " + err.message);
     }
 };
 
-window.adminLogout = function() {
-    sessionStorage.removeItem("gadgetKadeAdminAuth");
-    location.reload();
+// Send Password Reset Email via Firebase Auth
+window.sendPassResetEmail = async function() {
+    const email = document.getElementById("admin-email").value.trim();
+    if (!email) {
+        alert("Please enter your Admin Email in the email box first.");
+        return;
+    }
+    try {
+        await sendPasswordResetEmail(auth, email);
+        alert("Password reset link sent to your email! Check Inbox/Spam.");
+    } catch (err) {
+        alert("Could not send reset email: " + err.message);
+    }
+};
+
+// Logout
+window.adminLogout = async function() {
+    await signOut(auth);
 };
 
 function showDashboard() {
@@ -129,15 +159,15 @@ async function loadAdminProducts() {
         listEl.innerHTML = products.map(p => `
             <div class="admin-prod-item">
                 <div class="admin-prod-left">
-                    <img src="${formatImageUrl(p.image)}" alt="${p.name}">
+                    <img src="${formatImageUrl(p.image)}" alt="${escapeHtml(p.name)}">
                     <div>
-                        <h4>${p.name}</h4>
-                        <small style="color:#94a3b8;">${p.category} • <strong style="color:#00ff88;">Rs. ${Number(p.price).toLocaleString()}</strong></small>
+                        <h4>${escapeHtml(p.name)}</h4>
+                        <small style="color:#94a3b8;">${escapeHtml(p.category)} • <strong style="color:#00ff88;">Rs. ${Number(p.price).toLocaleString()}</strong></small>
                     </div>
                 </div>
                 <div class="admin-prod-actions">
-                    <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')"><i class="fa-solid fa-pen"></i></button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+                    <button class="btn btn-outline btn-sm" onclick="editProduct('${escapeHtml(p.id)}')"><i class="fa-solid fa-pen"></i></button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteProduct('${escapeHtml(p.id)}')"><i class="fa-solid fa-trash"></i></button>
                 </div>
             </div>
         `).join("");

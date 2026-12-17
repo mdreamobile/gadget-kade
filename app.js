@@ -45,6 +45,14 @@ function formatImageUrl(url) {
     return url;
 }
 
+function escapeHtml(str = "") {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
 // Load Store Settings from Firebase
 async function loadSettings() {
     try {
@@ -147,13 +155,13 @@ function renderProducts(productsList) {
     grid.innerHTML = productsList.map(item => `
         <div class="product-card">
             <div class="product-img-wrap">
-                <span class="cat-tag">${item.category}</span>
+                <span class="cat-tag">${escapeHtml(item.category)}</span>
                 ${item.oldPrice ? `<span class="discount-tag">SALE</span>` : ""}
-                <img src="${formatImageUrl(item.image)}" alt="${item.name}" loading="lazy" onclick="openProductModal('${item.id}')">
+                <img src="${formatImageUrl(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onclick="openProductModal('${item.id}')">
             </div>
             <div class="product-body">
-                <h3 onclick="openProductModal('${item.id}')">${item.name}</h3>
-                <p class="product-desc">${item.description}</p>
+                <h3 onclick="openProductModal('${item.id}')">${escapeHtml(item.name)}</h3>
+                <p class="product-desc">${escapeHtml(item.description)}</p>
                 <div class="price-row">
                     <span class="price">Rs. ${Number(item.price).toLocaleString()}</span>
                     ${item.oldPrice ? `<span class="old-price">Rs. ${Number(item.oldPrice).toLocaleString()}</span>` : ""}
