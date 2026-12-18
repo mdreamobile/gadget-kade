@@ -11,17 +11,43 @@
 <body class="admin-body">
 
     <!-- Login Screen -->
-      <div id="admin-login-screen" class="login-wrapper">
+    <div id="admin-login-screen" class="login-wrapper">
         <div class="login-card">
+            <div class="login-brand">
+                <i class="fa-solid fa-microchip"></i>
+                <span>Gadget <span class="highlight">Kade.lk</span></span>
+            </div>
             <h2><i class="fa-solid fa-shield-halved"></i> Admin Login</h2>
             <p>Gadget Kade.lk Secure Management</p>
-            <input type="email" id="admin-email" placeholder="Admin Email" required>
-            <input type="password" id="admin-pass" placeholder="Admin Password" required>
-            <button type="button" class="btn btn-primary w-100" onclick="adminLogin()">Login to Dashboard</button>
-            <button type="button" class="btn btn-outline w-100" style="margin-top: 10px;" onclick="sendPassResetEmail()">
-                Forgot Password? (Send Reset Email)
+
+            <div id="login-error" class="login-error" role="alert"></div>
+
+            <form id="admin-login-form" onsubmit="event.preventDefault(); handleAdminLogin();">
+                <div class="input-group">
+                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <input type="email" id="admin-email" placeholder="Admin Email" autocomplete="email" required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-solid fa-lock input-icon"></i>
+                    <input type="password" id="admin-pass" placeholder="Admin Password" autocomplete="current-password" required>
+                    <button type="button" class="toggle-password" id="toggle-pass-btn" aria-label="Show or hide password" onclick="toggleAdminPassword()">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+
+                <button type="submit" id="login-submit-btn" class="btn btn-primary w-100">
+                    <span>Login to Dashboard</span>
+                </button>
+            </form>
+
+            <button type="button" id="reset-pass-btn" class="btn btn-outline w-100" style="margin-top: 10px;" onclick="handlePassReset()">
+                <i class="fa-solid fa-key"></i> Forgot Password? (Send Reset Email)
             </button>
-            <a href="index.html" class="back-link">← Back to Website</a>
+
+            <a href="index.html" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> Back to Website
+            </a>
         </div>
     </div>
 
@@ -55,7 +81,7 @@
                         <h3 id="form-title">Add New Gadget</h3>
                         <form id="product-form" onsubmit="saveProduct(event)">
                             <input type="hidden" id="prod-id">
-                            
+
                             <label>Product Name *</label>
                             <input type="text" id="prod-name" placeholder="e.g. Sony WH-1000XM5 Headphones" required>
 
@@ -132,7 +158,7 @@
 
                         <label>TikTok URL</label>
                         <input type="url" id="set-tiktok" placeholder="https://tiktok.com/@yourpage">
-                        
+
                         <button type="submit" class="btn btn-primary w-100">Update Store Settings</button>
                     </form>
                 </div>
@@ -140,6 +166,81 @@
         </div>
     </div>
 
+    <script>
+        function toggleAdminPassword() {
+            const input = document.getElementById("admin-pass");
+            const btn = document.getElementById("toggle-pass-btn");
+            if (!input || !btn) return;
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            btn.innerHTML = show
+                ? '<i class="fa-regular fa-eye-slash"></i>'
+                : '<i class="fa-regular fa-eye"></i>';
+        }
+
+        function setLoginErrorMsg(msg, isSuccess = false) {
+            const box = document.getElementById("login-error");
+            if (!box) return;
+            box.textContent = msg;
+            box.style.background = isSuccess
+                ? "rgba(0, 255, 136, 0.12)"
+                : "rgba(239, 68, 68, 0.14)";
+            box.style.borderColor = isSuccess
+                ? "rgba(0, 255, 136, 0.45)"
+                : "rgba(239, 68, 68, 0.45)";
+            box.style.color = isSuccess ? "#86efac" : "#fca5a5";
+            box.classList.add("show");
+        }
+
+        function clearLoginErrorMsg() {
+            const box = document.getElementById("login-error");
+            if (!box) return;
+            box.textContent = "";
+            box.classList.remove("show");
+        }
+
+        async function handleAdminLogin() {
+            clearLoginErrorMsg();
+            const btn = document.getElementById("login-submit-btn");
+            if (typeof window.adminLogin !== "function") {
+                setLoginErrorMsg("Authentication module is still loading. Please try again.");
+                return;
+            }
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
+            }
+            try {
+                await window.adminLogin();
+            } catch (err) {
+                setLoginErrorMsg(err?.message || "Invalid email or password.");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = "<span>Login to Dashboard</span>";
+                }
+            }
+        }
+
+        async function handlePassReset() {
+            clearLoginErrorMsg();
+            const email = document.getElementById("admin-email")?.value?.trim();
+            if (!email) {
+                setLoginErrorMsg("Please enter your Admin Email first.");
+                return;
+            }
+            if (typeof window.sendPassResetEmail !== "function") {
+                setLoginErrorMsg("Reset service is unavailable right now.");
+                return;
+            }
+            try {
+                await window.sendPassResetEmail();
+                setLoginErrorMsg("Password reset email sent. Check your inbox.", true);
+            } catch (err) {
+                setLoginErrorMsg(err?.message || "Could not send reset email.");
+            }
+        }
+    </script>
     <script type="module" src="admin.js"></script>
 </body>
 </html>

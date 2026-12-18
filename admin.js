@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-// 1. ඔබේ FIREBASE CONFIG 
+// 1. FIREBASE CONFIG
 // ==========================================
 const firebaseConfig = {
     apiKey: "AIzaSyD7CuoqYPykquvWUkksThUZSh9AeoOtUPU",
@@ -53,45 +53,88 @@ function formatImageUrl(url) {
     return isSafeImageUrl(finalUrl) ? finalUrl : fallback;
 }
 
+// Login Screen Banner Helper
+function showAuthBanner(message, isSuccess = false) {
+    const box = document.getElementById("login-error");
+    if (!box) {
+        alert(message);
+        return;
+    }
+    box.textContent = message;
+    box.style.background = isSuccess
+        ? "rgba(0, 255, 136, 0.12)"
+        : "rgba(239, 68, 68, 0.14)";
+    box.style.borderColor = isSuccess
+        ? "rgba(0, 255, 136, 0.45)"
+        : "rgba(239, 68, 68, 0.45)";
+    box.style.color = isSuccess ? "#86efac" : "#fca5a5";
+    box.classList.add("show");
+}
+
+function clearAuthBanner() {
+    const box = document.getElementById("login-error");
+    if (!box) return;
+    box.textContent = "";
+    box.classList.remove("show");
+}
+
+// Initialize Dashboard Data
+async function initAdmin() {
+    await Promise.all([loadAdminProducts(), loadStoreSettings()]);
+}
+
 // Auth State Listener
 onAuthStateChanged(auth, (user) => {
+    const loginScreen = document.getElementById("admin-login-screen");
+    const dashboard = document.getElementById("admin-dashboard");
     if (user) {
-        document.getElementById("admin-login-screen").style.display = "none";
-        document.getElementById("admin-dashboard").style.display = "block";
+        clearAuthBanner();
+        if (loginScreen) loginScreen.style.display = "none";
+        if (dashboard) dashboard.style.display = "block";
         initAdmin();
     } else {
-        document.getElementById("admin-login-screen").style.display = "flex";
-        document.getElementById("admin-dashboard").style.display = "none";
+        if (loginScreen) loginScreen.style.display = "flex";
+        if (dashboard) dashboard.style.display = "none";
     }
 });
 
 // Login with Firebase Email & Password
 window.adminLogin = async function() {
-    const email = document.getElementById("admin-email").value.trim();
-    const pass = document.getElementById("admin-pass").value;
+    clearAuthBanner();
+    const email = document.getElementById("admin-email")?.value.trim() || "";
+    const pass = document.getElementById("admin-pass")?.value || "";
     if (!email || !pass) {
-        alert("Please enter both Email and Password.");
-        return;
+        const msg = "Please enter both Email and Password.";
+        showAuthBanner(msg);
+        throw new Error(msg);
     }
     try {
         await signInWithEmailAndPassword(auth, email, pass);
     } catch (err) {
-        alert("Login failed: " + err.message);
+        const friendly = err?.code === "auth/invalid-credential"
+            ? "Invalid email or password."
+            : (err?.message || "Login failed.");
+        showAuthBanner("Login failed: " + friendly);
+        throw err;
     }
 };
 
 // Send Password Reset Email via Firebase Auth
 window.sendPassResetEmail = async function() {
-    const email = document.getElementById("admin-email").value.trim();
+    clearAuthBanner();
+    const email = document.getElementById("admin-email")?.value.trim() || "";
     if (!email) {
-        alert("Please enter your Admin Email in the email box first.");
-        return;
+        const msg = "Please enter your Admin Email in the email box first.";
+        showAuthBanner(msg);
+        throw new Error(msg);
     }
     try {
         await sendPasswordResetEmail(auth, email);
-        alert("Password reset link sent to your email! Check Inbox/Spam.");
+        showAuthBanner("Password reset link sent to your email! Check Inbox/Spam.", true);
     } catch (err) {
-        alert("Could not send reset email: " + err.message);
+        const msg = "Could not send reset email: " + (err?.message || "Unknown error");
+        showAuthBanner(msg);
+        throw err;
     }
 };
 
@@ -100,37 +143,6 @@ window.adminLogout = async function() {
     await signOut(auth);
 };
 
-function showDashboard() {
-    document.getElementById("admin-login-screen").style.display = "none";
-    document.getElementById("admin-dashboard").style.display = "block";
-    initAdmin();
-}
-
-if (sessionStorage.getItem("gadgetKadeAdminAuth") === "true") {
-    showDashboard();
-}
-window.showResetPrompt = async function() {
-    const recoveryPin = prompt("Enter your Admin Recovery Email or Secret PIN (Default PIN: 2026):");
-    if (!recoveryPin) return;
-
-    const emailVal = document.getElementById("set-email").value.trim();
-    if (recoveryPin === "2026" || (emailVal && recoveryPin === emailVal)) {
-        const newPass = prompt("Enter your NEW Admin Password:");
-        if (newPass && newPass.length >= 4) {
-            try {
-                await setDoc(doc(db, "settings", "storeConfig"), { adminPassword: newPass }, { merge: true });
-                adminPassword = newPass;
-                alert("Password successfully reset! You can now log in with your new password.");
-            } catch (err) {
-                alert("Failed to reset password: " + err.message);
-            }
-        } else {
-            alert("Password must be at least 4 characters long.");
-        }
-    } else {
-        alert("Invalid Recovery Email or PIN.");
-    }
-};
 // Tabs
 window.switchTab = function(tabId, btn) {
     document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
@@ -138,6 +150,25 @@ window.switchTab = function(tabId, btn) {
     document.getElementById(tabId).classList.add("active");
     btn.classList.add("active");
 };
+
+// Load Store Settings into Form
+async function loadStoreSettings() {
+    try {
+        const snap = await getDoc(doc(db, "settings", "storeConfig"));
+        if (!snap.exists()) return;
+        const s = snap.data();
+        if (s.storeName) document.getElementById("set-store-name").value = s.storeName;
+        if (s.tagline) document.getElementById("set-tagline").value = s.tagline;
+        if (s.whatsapp) document.getElementById("set-whatsapp").value = s.whatsapp;
+        if (s.email) document.getElementById("set-email").value = s.email;
+        if (s.address) document.getElementById("set-address").value = s.address;
+        if (s.facebook) document.getElementById("set-fb").value = s.facebook;
+        if (s.instagram) document.getElementById("set-ig").value = s.instagram;
+        if (s.tiktok) document.getElementById("set-tiktok").value = s.tiktok;
+    } catch (err) {
+        console.error("Error loading settings:", err);
+    }
+}
 
 // Load Products in Admin
 async function loadAdminProducts() {
@@ -287,7 +318,7 @@ window.saveSettings = async function(e) {
 
     try {
         await setDoc(doc(db, "settings", "storeConfig"), settingsData);
-                alert("Store & WhatsApp settings saved!");
+        alert("Store & WhatsApp settings saved!");
     } catch (err) {
         alert("Error saving settings: " + err.message);
     }

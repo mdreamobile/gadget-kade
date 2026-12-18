@@ -352,3 +352,66 @@ window.closeProductModal = function(e) {
         document.getElementById("product-modal").classList.remove("open");
     }
 };
+
+document.addEventListener("DOMContentLoaded", () => {
+    const showcaseCards = document.querySelectorAll(
+        ".showcase-card, .gallery-card, .showcase-grid > div, .gallery-grid > div"
+    );
+
+    const categoryMap = {
+        "smart wearables": "Smart Watches",
+        "gaming peripherals": "Gaming",
+        "true wireless audio": "Audio",
+        "pro gaming gear": "Gaming"
+    };
+
+    showcaseCards.forEach((card) => {
+        card.style.cursor = "pointer";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+
+        const triggerCategory = () => {
+            const label = (
+                card.dataset.category ||
+                card.textContent ||
+                ""
+            ).trim().toLowerCase();
+
+            const matchedKey = Object.keys(categoryMap).find((k) =>
+                label.includes(k)
+            );
+            const targetCategory = matchedKey ? categoryMap[matchedKey] : "All";
+
+            // පවතින category filter function / buttons තිබේ නම් ඒවා trigger කරන්න
+            if (typeof window.filterByCategory === "function") {
+                window.filterByCategory(targetCategory);
+            } else {
+                const filterBtn = Array.from(
+                    document.querySelectorAll("[data-category], .filter-btn, .category-btn")
+                ).find((btn) =>
+                    (btn.dataset.category || btn.textContent || "")
+                        .toLowerCase()
+                        .includes(targetCategory.toLowerCase())
+                );
+                if (filterBtn) filterBtn.click();
+            }
+
+            // Products section එකට smooth scroll කරන්න
+            const productsSection =
+                document.getElementById("products") ||
+                document.querySelector(".products-section, #products-grid");
+
+            if (productsSection) {
+                productsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        };
+
+        card.addEventListener("click", triggerCategory);
+        card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                triggerCategory();
+            }
+        });
+    });
+});
