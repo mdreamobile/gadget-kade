@@ -41,9 +41,12 @@
                 </button>
             </form>
 
-            <button type="button" id="reset-pass-btn" class="btn btn-outline w-100" style="margin-top: 10px;" onclick="handlePassReset()">
-                <i class="fa-solid fa-key"></i> Forgot Password? (Send Reset Email)
-            </button>
+            <div class="forgot-pass-row">
+                <button type="button" id="reset-pass-btn" class="reset-link-btn" onclick="handlePassReset()">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Forgot password? Reset via email</span>
+                </button>
+            </div>
 
             <a href="index.html" class="back-link">
                 <i class="fa-solid fa-arrow-left"></i> Back to Website
@@ -225,6 +228,8 @@
         async function handlePassReset() {
             clearLoginErrorMsg();
             const email = document.getElementById("admin-email")?.value?.trim();
+            const btn = document.getElementById("reset-pass-btn");
+
             if (!email) {
                 setLoginErrorMsg("Please enter your Admin Email first.");
                 return;
@@ -233,11 +238,22 @@
                 setLoginErrorMsg("Reset service is unavailable right now.");
                 return;
             }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Sending...</span>';
+            }
+
             try {
                 await window.sendPassResetEmail();
                 setLoginErrorMsg("Password reset email sent. Check your inbox.", true);
             } catch (err) {
                 setLoginErrorMsg(err?.message || "Could not send reset email.");
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-key"></i> <span>Forgot password? Reset via email</span>';
+                }
             }
         }
     </script>
